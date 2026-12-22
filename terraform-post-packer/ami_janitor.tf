@@ -7,13 +7,14 @@ resource "terraform_data" "ami_janitor" {
   # This depends_on block helps make sure that the AMI launch
   # permission resources are created *before* the provisioners run.
   #
-  # According to Copilot, "Terraform may run this provisioner
-  # concurrently with removal of a module instance when an AMI ages
-  # out of the recent set. The check can therefore observe the old
-  # permission and skip cleanup, leaving the AMI until a later
-  # apply. Explicitly sequence cleanup after both launch-permission
-  # modules (and account for AWS propagation) so the newly stale AMI
-  # is handled deterministically."
+  # Terraform may run this provisioner concurrently with the removal
+  # of a module instance when an AMI ages out of the recent set.  The
+  # check can therefore potentially observe the old permission and
+  # skip cleanup, leaving the AMI until a later apply. We accept this
+  # (very minor) caveat rather than attempting to explicitly sequence
+  # cleanup after both launch-permission modules (and account for AWS
+  # propagation) in order to force the newly stale AMI to be handled
+  # deterministically.
   depends_on = [
     module.ami_launch_permission_arm64,
     module.ami_launch_permission_x86_64,
