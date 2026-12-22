@@ -39,7 +39,19 @@ resource "terraform_data" "ami_janitor" {
       # Extract launch permissions
       if ! permissions=$(aws ec2 describe-image-attribute --image-id "${self.triggers_replace.ami_id}" --attribute launchPermission --query 'LaunchPermissions[*]' --output text); then
         echo "Unable to inspect launch permissions for AMI ${self.triggers_replace.ami_id}; refusing to deregister it." >&2
-        exit 1
+        # Just exit cleanly and let this action be retried later.
+        #
+        # According to Claudeaux, "A transient
+        # describe-image-attribute failure (throttling, or an AMI
+        # deregistered out-of-band between plan and apply) exits 1 and
+        # aborts the entire apply. With timestamp() re-running every
+        # stale-AMI instance on each apply at Terraform's default
+        # parallelism of 10, a large first-run backlog invites exactly
+        # that throttling. Skipping is already the fail-safe outcome
+        # here, so logging and exiting 0 on a failed describe - or a
+        # brief retry - would keep one throttled call from torpedoing
+        # an image-publication run."
+        exit 0
       fi
 
       # If no external accounts are attached, drop the AMI and its
