@@ -31,8 +31,9 @@ resource "terraform_data" "ami_janitor" {
     command     = <<EOT
       echo "Starting AMI launch permission validation check..."
 
-      export AWS_PROFILE=cool-images-ec2amicreate
-      export AWS_REGION=us-east-1
+      # See providers.tf for the definition of these local variables
+      export AWS_PROFILE=${local.aws_profile_for_default_provider}
+      export AWS_REGION=${local.aws_region_for_default_provider}
 
       # Extract launch permissions
       if ! permissions=$(aws ec2 describe-image-attribute --image-id "${self.triggers_replace.ami_id}" --attribute launchPermission --query 'LaunchPermissions[*]' --output text); then
