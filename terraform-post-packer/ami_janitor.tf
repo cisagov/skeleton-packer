@@ -47,7 +47,9 @@ resource "terraform_data" "ami_janitor" {
         echo "Deregistering AMI ${self.triggers_replace.ami_id} and purging backing snapshots because no launch permissions are attached."
 
         # Note that the AWS CLI option --delete-associated-snapshots
-        # handles snapshot deletion automatically.
+        # handles snapshot deletion automatically.  This is a 2024
+        # addition to the AWS CLI, so this command will fail for older
+        # versions.
         aws ec2 deregister-image --image-id "${self.triggers_replace.ami_id}" --delete-associated-snapshots
       else
         echo "Skipping AMI ${self.triggers_replace.ami_id} because active launch permissions were found."
